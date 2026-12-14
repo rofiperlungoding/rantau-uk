@@ -110,7 +110,14 @@ const desc = `${about.name}: ${about.summary}`;
         {navLinks.map(([id, label], i) => <li><a href={`#${id}`} data-rail={id} data-no={`0${i + 1}`}><span class="rl-no">{pad(i + 1)}</span><span class="rl-label">{label}</span></a></li>)}
       </ol>
       <span class="rail-ind" aria-hidden="true"></span>
+      <span class="rail-fill" aria-hidden="true"></span>
     </nav>
+    <a class="rail-event" href="#festival">
+      <span class="re-kicker">Next up</span>
+      <b>Festival Rantau</b>
+      <span>{fe.dates.display}</span>
+      <span>Riverside Fields, London</span>
+    </a>
     <a class="rail-cta" href="#tickets"><span>Tickets</span></a>
   </aside>
 
@@ -503,10 +510,37 @@ const desc = `${about.name}: ${about.summary}`;
       // ---- nav hides while scrolling down, returns on scroll up
       const nav = $('.nav');
       let lastY = scrollY;
+      // rail progress: the gold line reaches the active item's node, sliding between nodes while a section scrolls.
+      // Positions are cached on load/resize, so a scroll event only writes one style.
+      const railFill = $('.rail-fill');
+      let secTops: number[] = [], nodeY: number[] = [], navH = 1;
+      const measureRail = () => {
+        const links = $$('[data-rail]');
+        secTops = links.map((a) => document.getElementById(a.dataset.rail!)!.getBoundingClientRect().top + scrollY);
+        const nb = railFill.parentElement!.getBoundingClientRect();
+        navH = nb.height || 1;
+        nodeY = links.map((a) => { const r = a.getBoundingClientRect(); return r.top - nb.top + r.height / 2; });
+      };
+      const fillRail = (y: number) => {
+        if (!nodeY.length) return;
+        const at = y + innerHeight * 0.5;
+        let k = 0;
+        while (k < secTops.length - 1 && at >= secTops[k + 1]) k++;
+        const span = (secTops[k + 1] ?? secTops[k] + 1) - secTops[k];
+        const p = Math.min(1, Math.max(0, (at - secTops[k]) / span));
+        const next = nodeY[k + 1] ?? nodeY[k];
+        const target = at < secTops[0] ? 0 : nodeY[k] + p * (next - nodeY[k]);
+        railFill.style.scale = '1 ' + Math.min(1, target / navH);
+      };
+      const railOn = () => { if (matchMedia('(min-width: 1100px)').matches) { measureRail(); fillRail(scrollY); } };
+      railOn();
+      addEventListener('resize', railOn, { passive: true });
+      addEventListener('load', railOn);
       addEventListener('scroll', () => {
         const y = scrollY;
         nav.classList.toggle('hide', y > lastY && y > 500 && !$('#menu').matches(':popover-open'));
         lastY = y;
+        fillRail(y);
       }, { passive: true });
 
       await yieldTask();

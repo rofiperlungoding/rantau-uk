@@ -927,3 +927,61 @@ p { text-wrap: pretty; }
   .rail-links a::after { display: none; }
   .rl-no { display: grid; grid-row: 1; }
 }
+
+/* rail v4: "journey" rail. Big serif numbers, horizontal labels, a gold line that fills with page progress,
+   and a festival card so the column is used, not empty. */
+@media (min-width: 1100px) {
+  body { padding-left: 196px; }
+  .rail-nav { width: 180px; padding: 22px 16px 16px; gap: 14px; justify-content: flex-start; }
+  .rail-nav .mono { align-self: flex-start; padding-left: 4px; }
+  .rail-nav nav { flex: 1; display: flex; align-items: stretch; margin: 6px 0 0; min-height: 0; }
+  .rail-links { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; max-height: 520px; margin-block: auto; padding-left: 14px; }
+  .rail-links::before { left: 0; top: 8px; bottom: 8px; width: 2px; background: rgb(234 219 208 / .14); border-radius: 2px; }
+  /* progress: JS sets scale from page scroll (one write per scroll event) */
+  .rail-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, #F2D58E, var(--kunyit)); box-shadow: 0 0 10px rgb(226 182 92 / .6); transform-origin: top; scale: 1 0; pointer-events: none; }
+  .rail-nav nav { position: relative; }
+  .rail-links { height: 100%; max-height: 600px; }
+  .rail-links a { padding: 10px 10px; }
+  .rl-no { font-size: 1.8rem; }
+  .rl-label { font-size: 1.02rem; }
+  .rail-links li { position: relative; }
+  .rail-links a {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: none; align-items: baseline; column-gap: 10px;
+    padding: 8px 10px; border-radius: 12px; color: rgb(234 219 208 / .72);
+  }
+  .rail-links a::after { content: none; }
+  .rail-links a:hover { color: #fff; background: rgb(255 255 255 / .05); }
+  .rail-links a[aria-current] { color: #fff; background: linear-gradient(to right, rgb(226 182 92 / .16), transparent); }
+  .rl-no {
+    grid-row: auto; width: auto; height: auto; display: block; position: static;
+    font: 400 1.55rem/1 var(--display); letter-spacing: -.02em; color: rgb(226 182 92 / .5); transition: color .25s;
+  }
+  .rl-no::after { content: none; }
+  .rail-links a[aria-current] .rl-no { color: var(--kunyit); }
+  .rail-links a[aria-current] .rl-no::after { content: none; }
+  .rl-label { font: 600 .98rem/1.15 var(--sans); }
+  /* small diamond marks the active stop on the line */
+  .rail-links a[aria-current]::before { content: ''; position: absolute; left: -19px; top: 50%; width: 10px; height: 10px; translate: 0 -50%; rotate: 45deg; border-radius: 2px; background: var(--kunyit); box-shadow: 0 0 12px rgb(226 182 92 / .9); }
+  .rail-event {
+    display: grid; gap: 3px; padding: 14px; border-radius: 16px; text-decoration: none; color: rgb(234 219 208 / .8);
+    font: 500 .8rem/1.35 var(--sans); background: rgb(255 255 255 / .05); border: 1px solid rgb(226 182 92 / .22);
+    transition: border-color .25s, background-color .25s;
+  }
+  .rail-event:hover { border-color: rgb(226 182 92 / .6); background: rgb(255 255 255 / .08); }
+  .rail-event b { font: 400 1.2rem/1.05 var(--display); color: var(--kunyit); margin-bottom: 2px; }
+  .re-kicker { font: 700 .62rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: rgb(234 219 208 / .55); }
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  .rail-event { display: none; }
+}
+@media (min-width: 1100px) and (max-height: 780px) {
+  .rl-no { display: block; font-size: 1.25rem; }
+  .rail-links a { padding-block: 5px; }
+}
+
+@media (min-width: 1100px) {
+  /* track and fill share the nav box so they line up exactly */
+  .rail-links::before { display: none; }
+  .rail-nav nav::before { content: ''; display: block; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; translate: none; border-radius: 2px; background: rgb(234 219 208 / .14); }
+  .rail-links { margin-block: 0; max-height: none; }
+}
