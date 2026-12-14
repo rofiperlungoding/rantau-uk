@@ -1,0 +1,647 @@
+---
+import '@fontsource/gloock/400.css';
+import '@fontsource-variable/host-grotesk/wght.css';
+import '../styles/global.css';
+import Btn from '../components/Btn.astro';
+import c from '../../content.json';
+import gloockWoff from '@fontsource/gloock/files/gloock-latin-400-normal.woff2?url';
+import hostWoff from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
+
+const { about, history, vision_mission: vm, committee, flagship_event: fe, optional_extras: extra, contact, footer } = c;
+
+const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+const words = (s: string) => s.split(' ');
+const pad = (n: number) => String(n).padStart(2, '0');
+const navLinks = [['about', 'About'], ['history', 'History'], ['vision', 'Vision'], ['committee', 'Committee'], ['festival', 'Festival']];
+const involveIds = ['join', 'volunteer-network', 'affiliate', 'partner'];
+const involveCta = ['Join for free', 'Sign up to volunteer', 'Affiliate your group', 'Talk to our team'];
+const art = [
+  // 1998 six students, one mailing list
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#EFE2D2"/><rect x="92" y="46" width="136" height="92" rx="10" fill="#6E1628"/><path d="M96 52 160 102 224 52" fill="none" stroke="#F6EFE3" stroke-width="6" stroke-linejoin="round"/><path d="M200 58h20v24h-20z" fill="#E2B65C"/>${[0,1,2,3,4,5].map(i=>`<rect x="${70+i*32}" y="150" width="14" height="14" rx="3" fill="#8E1F33" transform="rotate(45 ${77+i*32} 157)"/>`).join("")}</svg>`,
+  // 2001 church hall, bunting, homemade wau
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#F3DEAE"/><path d="M90 90 160 40 230 90v70H90z" fill="#6E1628"/><rect x="146" y="116" width="28" height="44" rx="6" fill="#F6EFE3"/><path d="M20 30Q160 70 300 30" fill="none" stroke="#24060E" stroke-width="2"/>${[0,1,2,3,4,5,6,7].map(i=>{const x=36+i*34,y=34+Math.sin((i+.5)/8*Math.PI)*24;return `<path d="M${x} ${y}l10 0-5 12z" fill="${i%2?"#8E1F33":"#F6EFE3"}"/>`}).join("")}<g transform="translate(250 104) scale(.22)"><path d="M128 14 194 94 128 174 62 94Z" fill="#8E1F33"/><path d="M36 156c26 84 158 84 184 0-34 44-150 44-184 0Z" fill="#24060E"/></g></svg>`,
+  // 2006 London to Manchester, Birmingham, Glasgow
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#6E1628"/><path d="M206 140 150 92M206 140 176 112M206 140 140 30M140 30 150 92" stroke="#F6EFE3" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/><rect x="196" y="130" width="20" height="20" rx="4" transform="rotate(45 206 140)" fill="#E2B65C"/>${[[150,92],[176,112],[140,30]].map(([x,y])=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" transform="rotate(45 ${x} ${y})" fill="#F6EFE3"/>`).join("")}</svg>`,
+  // 2012 welfare helpline
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#EFE2D2"/><rect x="118" y="28" width="84" height="128" rx="18" fill="#24060E"/><rect x="128" y="42" width="64" height="94" rx="8" fill="#6E1628"/><path d="M160 112s-22-13-22-28a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 15-22 28-22 28z" fill="#8E1F33"/><path d="M222 70q14 18 0 36M238 60q24 28 0 56" fill="none" stroke="#8E1F33" stroke-width="5" stroke-linecap="round"/></svg>`,
+  // 2017 arrival: suitcase, first autumn
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#8E1F33"/><rect x="110" y="62" width="100" height="92" rx="14" fill="#F6EFE3"/><path d="M140 62V46h40v16" fill="none" stroke="#F6EFE3" stroke-width="8"/><path d="M110 96h100" stroke="#8E1F33" stroke-width="5"/><rect x="150" y="88" width="20" height="16" rx="3" fill="#E2B65C"/>${[[60,40],[262,58],[240,130],[48,128]].map(([x,y],i)=>`<path d="M${x} ${y}c10-12 24-12 24 0-0 12-14 16-24 0z" fill="#E2B65C" transform="rotate(${i*50} ${x} ${y})"/>`).join("")}</svg>`,
+  // 2020 Rantau@Home, 9,000 living rooms
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#24060E"/>${Array.from({length:8},(_,i)=>{const x=44+(i%4)*60,y=32+Math.floor(i/4)*62;return `<rect x="${x}" y="${y}" width="52" height="52" rx="12" fill="${i===5?"#E2B65C":"#6E1628"}"/><rect x="${x+18}" y="${y+14}" width="16" height="16" rx="5" fill="${i===5?"#24060E":"#F6EFE3"}"/>`}).join("")}</svg>`,
+  // 2023 Riverside Fields, tents under string lights
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#3B0A16"/><path d="M0 40Q160 76 320 40" fill="none" stroke="#F6EFE3" stroke-opacity=".4" stroke-width="1.5"/>${Array.from({length:12},(_,i)=>{const x=14+i*27;return `<rect x="${x}" y="${44+Math.sin((i+.5)/12*Math.PI)*16}" width="7" height="9" rx="2" fill="#E2B65C"/>`}).join("")}${[[40,"#8E1F33"],[120,"#E2B65C"],[200,"#F6EFE3"]].map(([x,c])=>`<path d="M${x} 160l40-64 40 64z" fill="${c}"/><path d="M${+x+40} 160v-24" stroke="#3B0A16" stroke-width="6"/>`).join("")}<rect y="158" width="320" height="22" fill="#6E1628"/></svg>`,
+  // 2026 42 associations in 7 chapters
+  `<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#E2B65C"/>${Array.from({length:42},(_,i)=>{const x=56+(i%7)*35,y=24+Math.floor(i/7)*24;return `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" transform="rotate(45 ${x+6} ${y+6})" fill="${i%7===0?"#8E1F33":"#6E1628"}"/>`}).join("")}</svg>`,
+];
+const u = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
+import cutMeta from '../../public/cut/meta.json';
+type CutName = keyof typeof cutMeta;
+const tiles: { name: CutName; title: string; note: string; alt: string }[] = [
+  { name: 'm-satay', title: 'Jalan Makan', note: 'Satay Kajang, straight off the coals', alt: 'A plate of satay skewers with sauce' },
+  { name: 'm-nasi', title: 'Nasi lemak', note: 'From every state, one street', alt: 'A plate of nasi lemak with sambal and sides' },
+  { name: 'm-mic', title: 'Pentas Utama', note: 'Dikir barat to headline bands', alt: 'A microphone on a stand' },
+  { name: 'm-kite', title: 'Kampung Kids', note: 'Wau-making and kite flying', alt: 'A colourful kite flying in a clear sky' },
+  { name: 'm-teh', title: 'Rantau Talks', note: 'Career stories over teh tarik', alt: 'A glass of frothy teh tarik' },
+  { name: 'm-lantern', title: 'Pasar Malam', note: 'From 18:00, under the lights', alt: 'A red paper lantern against the sky' },
+];
+const photoCredits = 'tonny mulyanto, Amar, Ketut Subiyanto, hartono subagio, Sewupari Studio, pnw-prod, Gustavo Fring, kimymoto (portraits, Pexels), Fadli Octora (Pexels), nurul Hydayah, Akshay Chauhan, ikhtiardims, Far Chinberdiev, Shino Nakamura, bert b, You Le, Yucel M, mr-mockup (Pexels), Helena Lopes, Abdulaziz Hasan (Pexels), Umair Dingmar, Vitaly Gariev, Claudia Salini';
+const milePhotos = [
+  { id: '1711346105258-bbb9136592d7', by: 'Yuheng Ouyang', alt: 'A beige desktop computer and keyboard from the 1990s' },
+  { id: '1770966485209-e20d97337f1a', by: 'You Le', alt: 'Nasi lemak served on a banana leaf' },
+  { id: '1684431195435-d22ee8b178fa', by: 'Umair Dingmar', alt: 'A train curving through a green valley towards a town' },
+  { id: '1717896853339-2d6772788e58', by: 'Yucel M', alt: 'A vintage rotary telephone on a red wall' },
+  { id: '1762245286087-2c752c6932b3', by: 'Hanna Lazar', alt: 'Travellers on the platform of a grand iron railway station' },
+  { id: '1758521541720-1809f58388c2', by: 'Vitaly Gariev', alt: 'A laptop showing a video call with family' },
+  { id: '1626646488093-45f6150bf0fe', by: 'Claudia Salini', alt: 'Warm string lights over an outdoor gathering at dusk' },
+  { id: '1511632765486-a01980e01a18', by: 'Helena Lopes', alt: 'Four friends with arms around each other watching a sunset' },
+];
+const mileCut: (CutName | null)[] = ['h-1998', 'h-2001', null, 'h-2012', 'h-2017', null, null, 'h-2026'];
+const portraits: CutName[] = ['p-haris', 'p-meiling', 'p-kavitha', 'p-adam', 'p-siti', 'p-daniel', 'p-arvin', 'p-jessica'];
+const desc = `${about.name}: ${about.summary}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{about.name}: {about.tagline} (demo)</title>
+  <meta name="description" content={desc} />
+  <meta name="theme-color" content="#3B0A16" />
+  <meta property="og:title" content={`${about.name}: ${about.tagline}`} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href={gloockWoff} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={hostWoff} as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- Logo master: Wau Bulan. Kite body + crescent tail on a 256 grid. -->
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="wau-full" viewBox="0 0 200 260" overflow="visible">
+      <path d="M100 40C60 40 15 60 10 95c30-10 65-5 90 5 25-10 60-15 90-5-5-35-50-55-90-55z" fill="#E2B65C" stroke="#2A0710" stroke-width="3"/>
+      <path d="M40 82c18-10 40-14 60-12M160 82c-18-10-40-14-60-12" fill="none" stroke="#8E1F33" stroke-width="3"/>
+      <path d="M58 64l9-7 9 7-9 7zM124 64l9-7 9 7-9 7zM30 80l6-5 6 5-6 5zM158 80l6-5 6 5-6 5z" fill="#8E1F33"/>
+      <path d="M100 12c13 0 17 16 0 29-17-13-13-29 0-29z" fill="#8E1F33" stroke="#2A0710" stroke-width="3"/>
+      <path d="M100 100c16 20 16 52 0 72-16-20-16-52 0-72z" fill="#8E1F33" stroke="#2A0710" stroke-width="3"/>
+      <path d="M92 124h16M90 140h20M92 156h16" stroke="#E2B65C" stroke-width="3"/>
+      <path d="M38 166c30 52 94 52 124 0-30 26-94 26-124 0z" fill="#F6EFE3" stroke="#2A0710" stroke-width="3"/>
+      <path d="M100 12v200" stroke="#2A0710" stroke-width="3"/>
+      <path d="M10 95c-6 14-4 30 4 40M190 95c6 14 4 30-4 40" fill="none" stroke="#F6EFE3" stroke-width="2" stroke-dasharray="3 4"/>
+    </symbol>
+    <symbol id="u-glyph" viewBox="0 0 100 150">
+      <path fill="var(--gk, #E2B65C)" d="M50 2 70 28 50 54 30 28Z" />
+      <path fill="var(--gm, currentColor)" d="M8 70h20v14c0 22 10 34 22 34s22-12 22-34V70h20v14c0 38-18 60-42 60S8 122 8 84Z" />
+    </symbol>
+    <symbol id="mark" viewBox="0 0 256 256">
+      <path class="m-kite" d="M128 14 194 94 128 174 62 94Z" />
+      <path class="m-moon" d="M36 156c26 84 158 84 184 0-34 44-150 44-184 0Z" />
+    </symbol>
+  </svg>
+
+  <p class="demo-strip" role="note"><strong>Demo content — fictional organisation.</strong> Rantau UK was invented for the WEB '26 hackathon.</p>
+
+  <aside class="rail-nav" aria-label="Sections">
+    <a class="mono" href="#top" aria-label="Rantau UK, back to top">R<svg class="ug" viewBox="0 0 100 150" aria-hidden="true"><use href="#u-glyph" /></svg></a>
+    <nav aria-label="Sections">
+      <ol class="rail-links">
+        {navLinks.map(([id, label], i) => <li><a href={`#${id}`} data-rail={id}><span class="rl-no">{pad(i + 1)}</span><span class="rl-label">{label}</span></a></li>)}
+      </ol>
+      <span class="rail-ind" aria-hidden="true"></span>
+    </nav>
+    <a class="rail-cta" href="#tickets"><span>Tickets</span></a>
+  </aside>
+
+  <header class="nav">
+    <a class="lockup" href="#top">
+      <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><use href="#mark" /></svg>
+      <span class="word" aria-label="Rantau UK">Ranta<svg class="ug" viewBox="0 0 100 150" aria-hidden="true"><use href="#u-glyph" /></svg><b>UK</b></span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        {navLinks.map(([id, label]) => <li><a href={`#${id}`} data-nav={id}>{label}</a></li>)}
+        <li class="nav-ind" aria-hidden="true"></li>
+      </ul>
+    </nav>
+    <div class="nav-cta"><Btn href="#tickets" label="Get tickets" variant="pandan" size="sm" /></div>
+    <button class="menu-btn" popovertarget="menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+    </button>
+    <div id="menu" popover class="menu">
+      <ul>
+        {navLinks.map(([id, label], i) => <li style={`--i:${i}`}><a href={`#${id}`} popovertarget="menu" popovertargetaction="hide">{label}</a></li>)}
+        <li style="--i:5"><a class="btn btn-kunyit" href="#tickets" popovertarget="menu" popovertargetaction="hide">Get tickets</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. ABOUT: hero -->
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="scene" aria-hidden="true">
+        <svg class="layer l-sky" viewBox="0 0 1200 800" preserveAspectRatio="xMaxYMax slice">
+          <defs>
+            <radialGradient id="halo"><stop offset=".3" stop-color="#F6DDA0" stop-opacity=".35"/><stop offset=".6" stop-color="#E2B65C" stop-opacity=".08"/><stop offset="1" stop-color="#E2B65C" stop-opacity="0"/></radialGradient>
+            <radialGradient id="moon" cx=".4" cy=".35"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".7" stop-color="#F3D592"/><stop offset="1" stop-color="#E5B957"/></radialGradient>
+          </defs>
+          <g fill="#F6EFE3" opacity=".55"><circle cx="0" cy="0" r="1.8"/><circle cx="263" cy="149" r="1"/><circle cx="526" cy="298" r="1"/><circle cx="789" cy="17" r="1"/><circle cx="1052" cy="166" r="1"/><circle cx="115" cy="315" r="1.8"/><circle cx="378" cy="34" r="1"/><circle cx="641" cy="183" r="1"/><circle cx="904" cy="332" r="1"/><circle cx="1167" cy="51" r="1"/><circle cx="230" cy="200" r="1.8"/><circle cx="493" cy="349" r="1"/><circle cx="756" cy="68" r="1"/><circle cx="1019" cy="217" r="1"/><circle cx="82" cy="366" r="1"/><circle cx="345" cy="85" r="1.8"/><circle cx="608" cy="234" r="1"/><circle cx="871" cy="383" r="1"/><circle cx="1134" cy="102" r="1"/><circle cx="197" cy="251" r="1"/><circle cx="460" cy="400" r="1.8"/><circle cx="723" cy="119" r="1"/><circle cx="986" cy="268" r="1"/><circle cx="49" cy="417" r="1"/><circle cx="312" cy="136" r="1"/><circle cx="575" cy="285" r="1.8"/><circle cx="838" cy="4" r="1"/><circle cx="1101" cy="153" r="1"/><circle cx="164" cy="302" r="1"/><circle cx="427" cy="21" r="1"/><circle cx="690" cy="170" r="1.8"/><circle cx="953" cy="319" r="1"/><circle cx="16" cy="38" r="1"/><circle cx="279" cy="187" r="1"/><circle cx="542" cy="336" r="1"/><circle cx="805" cy="55" r="1.8"/><circle cx="1068" cy="204" r="1"/><circle cx="131" cy="353" r="1"/><circle cx="394" cy="72" r="1"/><circle cx="657" cy="221" r="1"/></g>
+          <circle cx="1060" cy="200" r="330" fill="url(#halo)"/>
+          <circle cx="1060" cy="200" r="92" fill="url(#moon)"/>
+        </svg>
+        <svg class="layer l-far" viewBox="0 0 1200 800" preserveAspectRatio="xMaxYMax slice">
+          <g transform="translate(820 250) rotate(-12) scale(.16)" opacity=".5"><use href="#wau-full" width="200" height="260"/></g>
+          <g transform="translate(760 110) rotate(10) scale(.1)" opacity=".35"><use href="#wau-full" width="200" height="260"/></g>
+          <path fill="#2E0812" d="M560 800V640h40v-30h30v30h50v-60h24l10-40 10 40h24v60h40v-90l30-40 30 40v90h50v-50a40 40 0 0 1 80 0v50h40v-120h16v-30h8v30h16v120h50v-40h40v40h60v-70l40-30 40 30v230z"/>
+        </svg>
+        <svg class="layer l-near" viewBox="0 0 1200 800" preserveAspectRatio="xMaxYMax slice">
+          <g fill="#2A0710">
+            <path d="M600 800V700l70-60 70 60v100z"/><path d="M584 712 670 630l86 82" fill="none" stroke="#2A0710" stroke-width="10"/><path d="M660 618l10 12 10-12" fill="none" stroke="#E2B65C" stroke-width="5" stroke-linecap="round"/>
+            <rect x="758" y="690" width="90" height="110"/><rect x="770" y="664" width="14" height="30"/><rect x="848" y="670" width="90" height="130"/><rect x="912" y="644" width="14" height="30"/><rect x="938" y="690" width="90" height="110"/><rect x="1028" y="676" width="172" height="124"/>
+          </g>
+          <g fill="#E2B65C" opacity=".85"><rect x="660" y="720" width="20" height="26" rx="3"/><rect x="782" y="716" width="14" height="18" rx="2"/><rect x="872" y="700" width="14" height="18" rx="2"/><rect x="962" y="720" width="14" height="18" rx="2"/><rect x="1060" y="706" width="14" height="18" rx="2"/><rect x="1120" y="740" width="14" height="18" rx="2"/></g>
+        </svg>
+        <svg class="layer l-kite" viewBox="0 0 1200 800" preserveAspectRatio="xMaxYMax slice">
+          <path class="string" d="M1056 467 C 1010 600, 820 640, 690 660" pathLength="1"/>
+          <g class="big-kite"><g transform="translate(860 190) rotate(-10) scale(1.45)"><use href="#wau-full" width="200" height="260"/></g></g>
+        </svg>
+      </div>
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <p class="kicker load" style="--d:0">{about.full_name} · <i>{about.full_name_malay}</i></p>
+          <h1 id="hero-title" class="split">
+            {words(about.tagline).map((w, i) => <Fragment><span class="w"><span style={`--i:${i}`}>{w}</span></span>{i === 2 && <br />}</Fragment>)}
+          </h1>
+          <p class="lead load" style="--d:5">{about.summary}</p>
+          <div class="cta-row load" style="--d:6">
+            <Btn href={about.hero_cta_primary.href} label={about.hero_cta_primary.label} variant="kunyit" arrow />
+            <Btn href={about.hero_cta_secondary.href} label={about.hero_cta_secondary.label} variant="line-light" />
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true"></div>
+      </div>
+      <ul class="facts wrap" aria-label="Key facts">
+        {about.key_facts.map((f, i) => (
+          <li class="load" style={`--d:${7 + i * 0.6}`}><b data-count={f.value}>{f.value}</b><span>{f.label}</span></li>
+        ))}
+      </ul>
+      <div class="band" aria-hidden="true"></div>
+    </section>
+
+    <section id="about" class="section wrap" aria-labelledby="about-title">
+      <div class="split-head">
+        <p class="sec-no reveal">01 / About</p>
+        <div>
+          <h2 id="about-title" class="reveal">What is <em>{about.name}?</em></h2>
+          <p class="statement">{words(about.name_meaning).map((w) => <span class="hw">{w} </span>)}</p>
+        </div>
+      </div>
+      <div class="about-body">
+        <div class="prose reveal">
+          <p class="lead-ink">{about.description}</p>
+          <p class="muted">Founded in {about.founded}. Based in {about.based_in}.</p>
+        </div>
+        <div class="rail reveal">
+          <h3><span data-count={about.key_facts[2].value}>{about.key_facts[2].value}</span> regional chapters</h3>
+          <ol class="stations">
+            {about.chapters.map((ch, i) => <li style={`--i:${i}`}><span class="stop" aria-hidden="true"></span><span class="st-no">{pad(i + 1)}</span>{ch}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HISTORY: pinned horizontal timeline -->
+    <section id="history" class="hs" style={`--n:${history.milestones.length}`} aria-labelledby="history-title">
+      <div class="hs-sticky">
+        <div class="wrap split-head hs-head">
+          <p class="sec-no reveal">02 / History</p>
+          <h2 id="history-title" class="reveal">{history.intro.replace(", in 28 years.", ",")} <em>in 28 years.</em></h2>
+        </div>
+        <div class="hs-viewport" role="region" tabindex="0" aria-label="Timeline from 1998 to 2026. Scroll to move through it.">
+          <ol class="hs-track">
+            {history.milestones.map((m, i) => (
+              <li class="mile">
+                {mileCut[i] ? (
+                  <div class="mile-art pop" style={`--t:${cutMeta[mileCut[i]!].t}`}>
+                    <img class="pop-base" src={`/cut/${mileCut[i]}.webp`} width="800" height="800" alt={milePhotos[i].alt} loading="lazy" decoding="async" />
+                    <img class="pop-cut" src={`/cut/${mileCut[i]}-cut.webp`} width="800" height="800" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                  </div>
+                ) : <img class="mile-art" src={u(milePhotos[i].id, 700)} srcset={[400, 700].map((w) => `${u(milePhotos[i].id, w)} ${w}w`).join(', ')} sizes="360px" width="700" height="440" alt={milePhotos[i].alt} loading="lazy" decoding="async" />}
+                <p class="mile-year">{m.year}</p>
+                <span class="knot" aria-hidden="true"></span>
+                <h3>{m.title}</h3>
+                <p>{m.body}</p>
+                <p class="mile-n" aria-hidden="true">{pad(i + 1)} / {pad(history.milestones.length)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="wrap hs-bar" aria-hidden="true"><span></span></div>
+        
+      </div>
+    </section>
+
+    <!-- 3. VISION & MISSION -->
+    <section id="vision" class="section wrap" aria-labelledby="vision-title">
+      <div class="vision-block">
+        <figure class="vision-wau pop" style={`--t:${cutMeta['v-wau'].t}`}>
+          <img class="pop-base" src="/cut/v-wau.webp" width="900" height="1125" alt="A man holding a hand-painted wau bulan, the Malaysian moon kite" loading="lazy" decoding="async" />
+          <img class="pop-cut" src="/cut/v-wau-cut.webp" width="900" height="1125" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        </figure>
+        <p class="sec-no reveal">03 / Vision &amp; mission</p>
+        <p class="label reveal">Our vision</p>
+        <h2 id="vision-title" class="vision reveal">{vm.vision}</h2>
+      </div>
+      <div class="mission reveal">
+        <p class="label">Our mission</p>
+        <p class="mission-text">{vm.mission}</p>
+      </div>
+      <ol class="commits">
+        {vm.commitments.map((cm, i) => (
+          <li class="reveal">
+            <span class="c-no">{pad(i + 1)}</span>
+            <h3>{cm.title}</h3>
+            <p>{cm.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="values reveal">
+        <h3 class="label">What we hold to</h3>
+        <dl>
+          {vm.values.map((v) => <div><dt>{v.name}</dt><dd>{v.meaning}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <!-- 4. COMMITTEE -->
+    <section id="committee" class="section wrap" aria-labelledby="committee-title">
+      <div class="split-head">
+        <p class="sec-no reveal">04 / Committee {committee.term}</p>
+        <div>
+          <h2 id="committee-title" class="reveal">The people who keep us <em>connected</em></h2>
+          <p class="muted reveal">{committee.intro}</p>
+        </div>
+      </div>
+      <ul class="people">
+        {committee.members.map((p, i) => (
+          <li class="person reveal" style={`--rd:${(i % 4) * 0.05}s`}>
+            <figure class="portrait pop" style={`--t:${cutMeta[portraits[i]].t}`}><img class="pop-base" src={`/cut/${portraits[i]}.webp`} width="600" height="600" alt={`Placeholder photo for ${p.name}`} loading="lazy" decoding="async" /><img class="pop-cut" src={`/cut/${portraits[i]}-cut.webp`} width="600" height="600" alt="" aria-hidden="true" loading="lazy" decoding="async" /><figcaption class="ph-tag">Placeholder photo</figcaption></figure>
+            <p class="role">{p.role}</p>
+            <h3>{p.name}</h3>
+            <p class="route"><span>{p.hometown}</span><span class="r-line" aria-hidden="true"></span><span>{p.uk_base}</span><span class="sr-only">(from {p.hometown}, now based in {p.uk_base})</span></p>
+            <p class="bio">{p.bio}</p>
+            <blockquote>“{p.quote}”</blockquote>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 5. FLAGSHIP EVENT -->
+    <section id="festival" class="night" aria-labelledby="festival-title">
+      <div class="lights" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+      <div class="wrap">
+        <div class="fest-top">
+          <div class="fest-head">
+            <p class="sec-no on-dark reveal">05 / Flagship event · {fe.edition}</p>
+            <div class="poster-wrap"><h2 id="festival-title" class="poster reveal">{fe.name}</h2><p class="edition-stamp" aria-hidden="true"><b>27</b>th edition</p></div>
+            <p class="fest-tag reveal">{fe.tagline}</p>
+            <ul class="meta reveal">
+              <li><span>Dates</span>{fe.dates.display}</li>
+              <li><span>Hours</span>{fe.hours}</li>
+              <li><span>Venue</span>{fe.venue}</li>
+            </ul>
+          </div>
+          <aside class="countdown reveal" aria-labelledby="cd-title">
+            <p id="cd-title" class="label">Gates open in</p>
+            <div class="cd" data-target="2027-06-12T10:00:00Z" role="timer" aria-live="off">
+              <span><b data-u="d">00</b>days</span><span><b data-u="h">00</b>hrs</span><span><b data-u="m">00</b>min</span><span><b data-u="s">00</b>sec</span>
+            </div>
+            <Btn href="/festival-rantau-2027.ics" label="Add to calendar" variant="ink" size="sm" download />
+            <p class="tz">All times are UK time ({fe.dates.timezone}).</p>
+          </aside>
+        </div>
+
+        <div class="fest-desc reveal">
+          <p>{fe.description}</p>
+          <div class="cta-row">
+            {fe.ctas.map((a, i) => <Btn href={a.href} label={a.label} variant={i ? 'line-light' : 'kunyit'} arrow={!i} />)}
+          </div>
+        </div>
+
+        <ul class="mosaic" aria-label="Scenes from the festival programme">
+          {tiles.map((p) => (
+            <li class="ph pop reveal" style={`--t:${cutMeta[p.name].t}`}>
+              <img class="pop-base" src={`/cut/${p.name}.webp`} width="800" height="1000" alt={p.alt} loading="lazy" decoding="async" />
+              <img class="pop-cut" src={`/cut/${p.name}-cut.webp`} width="800" height="1000" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              <p class="ph-cap"><b>{p.title}</b>{p.note}</p>
+            </li>
+          ))}
+        </ul>
+        <details class="credits"><summary>Photo credits</summary><p>Photos via Unsplash and Pexels: {photoCredits}. Illustrative, not taken at Festival Rantau.</p></details>
+
+        <h3 class="sub reveal">Festival Rantau 2026 in numbers</h3>
+        <ul class="stats">
+          {fe.last_year.map((s, i) => <li class="reveal" style={`--rd:${i * 0.05}s`}><b data-count={s.value}>{s.value}</b><span>{s.label}</span></li>)}
+        </ul>
+
+        <h3 class="sub reveal">What's on</h3>
+        <ol class="board">
+          {fe.highlights.map((h, i) => (
+            <li class="reveal">
+              <span class="b-no">{pad(i + 1)}</span>
+              <h4>{h.title}</h4>
+              <p>{h.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="mq-row"><div class="mq-track">{[...fe.highlights, ...fe.highlights].map((h) => <span>{h.title}<i></i></span>)}</div></div>
+      </div>
+      <div class="wrap">
+        <h3 class="sub reveal">Programme</h3>
+        <div class="tabs reveal">
+          <div class="tablist" role="tablist" aria-label="Festival days">
+            {fe.programme.map((d, i) => <button role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{d.day}</button>)}
+            <span class="tab-ind" aria-hidden="true"></span>
+          </div>
+          {fe.programme.map((day, i) => (
+            <div class="panel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={i !== 0}>
+              <ol>{day.items.map((it) => <li><time>{it.time}</time><span>{it.title}</span></li>)}</ol>
+            </div>
+          ))}
+        </div>
+
+        <h3 class="sub reveal" id="tickets">Tickets</h3>
+        <ul class="tickets">
+          {fe.tickets.map((t, i) => (
+            <li class={`ticket reveal${i === 2 ? ' featured' : ''}`} style={`--rd:${i * 0.05}s`}>
+              <div class="t-top">
+                <span class="t-type">{t.type}</span>
+                {i === 2 && <span class="t-flag">Best for families</span>}
+              </div>
+              <div class="t-bottom">
+                <b class="t-price">{t.price}</b>
+                <Btn label="Choose" variant={i === 2 ? 'ink' : 'pandan'} size="sm" form={`Ticket: ${t.type}`} />
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div class="fest-actions">
+          <div class="reveal" id="volunteer">
+            <h4>Volunteer at the festival</h4>
+            <p>{extra.get_involved[1].body}</p>
+            <Btn label={fe.ctas[1].label} variant="kunyit" form="Festival volunteer" />
+          </div>
+          <div class="reveal" id="stalls">
+            <h4>Run a stall on Jalan Makan</h4>
+            <p>{fe.highlights[0].body}</p>
+            <Btn label={fe.ctas[2].label} variant="line-light" form="Stall application" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXTRAS -->
+    <section class="section wrap" aria-labelledby="voices-title">
+      <div class="split-head">
+        <p class="sec-no reveal">In their words</p>
+        <h2 id="voices-title" class="reveal">Voices from <em>the network</em></h2>
+      </div>
+      <div class="voices">
+        {extra.testimonials.map((t) => (
+          <figure class="reveal">
+            <blockquote>“{t.quote}”</blockquote>
+            <figcaption><b>{t.name}</b>{t.context}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="involve-title">
+      <div class="split-head">
+        <p class="sec-no reveal">Get involved</p>
+        <h2 id="involve-title" class="reveal">Find your place <em>in the network</em></h2>
+      </div>
+      <ul class="involve">
+        {extra.get_involved.map((g, i) => (
+          <li class="reveal" id={involveIds[i]} style={`--rd:${i * 0.05}s`}>
+            <h3>{g.title}</h3>
+            <p>{g.body}</p>
+            <Btn label={involveCta[i]} variant="pandan" size="sm" form={g.title} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="foot-top">
+        <a class="lockup" href="#top">
+          <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><use href="#mark" /></svg>
+          <span class="word" aria-label="Rantau UK">Ranta<svg class="ug" viewBox="0 0 100 150" aria-hidden="true"><use href="#u-glyph" /></svg><b>UK</b></span>
+        </a>
+        <p class="foot-tag">{about.tagline}</p>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h2>Contact</h2>
+          <ul class="contact">
+            <li><span>General</span><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+            <li><span>Festival</span><a href={`mailto:${contact.festival_email}`}>{contact.festival_email}</a></li>
+            <li><span>Welfare helpline</span>{contact.helpline}</li>
+            <li><span>Address</span>{contact.address}</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Follow</h2>
+          <ul class="social">
+            <li><a href="#">Instagram <span>{contact.social.instagram}</span></a></li>
+            <li><a href="#">TikTok <span>{contact.social.tiktok}</span></a></li>
+            <li><a href="#">Facebook <span>{contact.social.facebook}</span></a></li>
+            <li><a href="#">LinkedIn <span>{contact.social.linkedin}</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="wordmark" aria-hidden="true">{'Ranta'.split('').map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}<span style="--i:5"><svg class="ug" viewBox="0 0 100 150"><use href="#u-glyph" /></svg></span></p>
+      <p class="fine">{footer.text} <strong>Demo content — fictional organisation.</strong></p>
+    </div>
+  </footer>
+
+  <dialog id="form-dialog" aria-labelledby="dlg-title">
+    <form method="dialog" class="dlg-form">
+      <p class="label">Demo form. Nothing is sent or stored.</p>
+      <h2 id="dlg-title">Sign up</h2>
+      <label>Name <input name="name" required autocomplete="off" /></label>
+      <label>Email <input name="email" type="email" required autocomplete="off" /></label>
+      <div class="cta-row">
+        <button type="submit" class="btn btn-pandan" value="ok">Submit</button>
+        <button type="submit" class="btn btn-line" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+    <div class="dlg-done" hidden>
+      <svg class="check" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27l8 8 16-17" /></svg>
+      <h2>Terima kasih</h2>
+      <p>This is a demo, so your details were not saved anywhere.</p>
+      <form method="dialog"><button type="submit" class="btn btn-pandan">Close</button></form>
+    </div>
+  </dialog>
+
+  <script>
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+    const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+    // Everything interactive starts after load + idle, so it never forces the first layout on a slow phone.
+    const yieldTask = () => new Promise<void>((r) => setTimeout(r, 0));
+    const init = async () => {
+      // ---- nav hides while scrolling down, returns on scroll up
+      const nav = $('.nav');
+      let lastY = scrollY;
+      addEventListener('scroll', () => {
+        const y = scrollY;
+        nav.classList.toggle('hide', y > lastY && y > 500 && !$('#menu').matches(':popover-open'));
+        lastY = y;
+      }, { passive: true });
+
+      await yieldTask();
+      // ---- smooth scroll + marquee velocity skew, booted on first input so the load stays idle
+      const boot = async () => {
+        for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(ev, boot);
+        if (reduce) return;
+        const { default: Lenis } = await import('lenis');
+        const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -84 } });
+        const rows = $$('.mq-row');
+        let skew = 0, cur = 0;
+        lenis.on('scroll', (l: { velocity: number }) => { skew = clamp(l.velocity * 0.4, -12, 12); });
+        const raf = (t: number) => {
+          lenis.raf(t);
+          cur += (skew - cur) * 0.12;
+          skew *= 0.9;
+          if (Math.abs(cur) > 0.01) for (const r of rows) r.style.transform = `skewX(${-cur}deg)`;
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      };
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, boot, { passive: true });
+
+      await yieldTask();
+      // ---- active section indicator in nav
+      const ind = $('.nav-ind');
+      const links = $$<HTMLAnchorElement>('[data-nav]');
+      const moveInd = (a?: HTMLAnchorElement) => {
+        ind.style.opacity = a ? '1' : '0';
+        if (a) { ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.width = `${a.offsetWidth}px`; }
+        links.forEach((l) => l.toggleAttribute('aria-current', l === a));
+        const r = a && document.querySelector<HTMLElement>(`[data-rail="${a.dataset.nav}"]`);
+        document.querySelectorAll('[data-rail]').forEach((l) => l.toggleAttribute('aria-current', l === r));
+        const ri = document.querySelector<HTMLElement>('.rail-ind')!;
+        ri.style.opacity = r ? '1' : '0';
+        if (r) ri.style.transform = `translateY(${r.parentElement!.offsetTop + r.offsetHeight / 2 - 7}px) rotate(45deg)`;
+      };
+      const io = new IntersectionObserver((es) => {
+        for (const e of es) if (e.isIntersecting) moveInd(links.find((l) => l.dataset.nav === e.target.id));
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      links.forEach((l) => io.observe($('#' + l.dataset.nav)));
+      new IntersectionObserver(([e]) => e.isIntersecting && moveInd(), { rootMargin: '-45% 0px -50% 0px' }).observe($('#top'));
+
+      await yieldTask();
+      // ---- count-up numbers (real values are in the HTML; this only animates them)
+      const ease = (t: number) => 1 - Math.pow(2, -10 * t);
+      const countObs = new IntersectionObserver((es) => {
+        for (const e of es) {
+          if (!e.isIntersecting) continue;
+          countObs.unobserve(e.target);
+          const el = e.target as HTMLElement;
+          const m = el.dataset.count!.match(/^([\d,]+)(.*)$/);
+          if (!m || reduce) continue;
+          const to = +m[1].replace(/,/g, ''), suf = m[2], comma = m[1].includes(',');
+          const from = to > 1900 && to < 2100 ? to - 40 : 0;
+          const t0 = performance.now();
+          const step = (t: number) => {
+            const p = clamp((t - t0) / 1600, 0, 1);
+            const v = Math.round(from + (to - from) * ease(p));
+            el.textContent = (comma ? v.toLocaleString('en-GB') : String(v)) + suf;
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+      }, { threshold: 0.6 });
+      $$('[data-count]').forEach((el) => countObs.observe(el));
+
+      await yieldTask();
+      // ---- countdown to gates opening (UK time), digits roll on change
+      const cd = $('.cd');
+      const target = Date.parse(cd.dataset.target!);
+      const tick = () => {
+        const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+        for (const [k, n] of Object.entries(v)) {
+          const el = $(`[data-u="${k}"]`, cd);
+          const txt = String(n).padStart(2, '0');
+          if (el.textContent === txt) continue;
+          el.textContent = txt;
+          if (!reduce) el.animate([{ transform: 'translateY(-60%)', opacity: 0, filter: 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+        }
+      };
+      tick();
+      let timer = 0;
+      new IntersectionObserver(([e]) => {
+        clearInterval(timer);
+        if (e.isIntersecting) { tick(); timer = window.setInterval(tick, 1000); }
+      }).observe(cd);
+
+      await yieldTask();
+      // ---- programme tabs (ARIA tabs pattern, arrow keys supported)
+      const tabs = $$<HTMLButtonElement>('[role=tab]');
+      const tabInd = $('.tab-ind');
+      const place = (i: number) => { tabInd.style.transform = `translateX(${tabs[i].offsetLeft}px)`; tabInd.style.width = `${tabs[i].offsetWidth}px`; };
+      const select = (i: number, focus = false) => {
+        tabs.forEach((t, j) => {
+          const on = i === j;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          const p = $('#' + t.getAttribute('aria-controls'));
+          p.hidden = !on;
+          if (on && !reduce) $$('li', p).forEach((li, k) => li.animate([{ opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 500, delay: k * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+        });
+        place(i);
+        if (focus) tabs[i].focus();
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(i));
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') select((i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
+        });
+      });
+      (window.requestIdleCallback || ((f: () => void) => setTimeout(f, 200)))(() => place(0));
+      addEventListener('resize', () => place(Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'))));
+
+      await yieldTask();
+      // ---- mock form dialog (nothing is stored)
+      const dlg = $<HTMLDialogElement>('#form-dialog');
+      const form = $<HTMLFormElement>('.dlg-form', dlg);
+      const done = $('.dlg-done', dlg);
+      document.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLElement>('[data-form]');
+        if (!b) return;
+        $('#dlg-title', dlg).textContent = b.dataset.form!;
+        form.hidden = false; done.hidden = true; form.reset();
+        dlg.showModal();
+      });
+      form.addEventListener('submit', (e) => {
+        if ((e.submitter as HTMLButtonElement)?.value !== 'ok') return;
+        e.preventDefault();
+        form.reset(); form.hidden = true; done.hidden = false;
+      });
+    };
+    const idle = (fn: () => void) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+    if (document.readyState === 'complete') idle(init); else addEventListener('load', () => idle(init), { once: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rantauweb.vercel.app/sitemap.xml

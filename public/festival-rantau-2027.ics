@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rantau UK (demo)//Festival Rantau//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:festival-rantau-2027-day1@rantau-uk.example
+DTSTAMP:20261201T000000Z
+DTSTART:20270612T100000Z
+DTEND:20270612T200000Z
+SUMMARY:Festival Rantau 2027 — Day 1 (demo event)
+LOCATION:Riverside Fields\, London (fictional venue)
+DESCRIPTION:Demo content — fictional organisation. 11:00–21:00 UK time.
+END:VEVENT
+BEGIN:VEVENT
+UID:festival-rantau-2027-day2@rantau-uk.example
+DTSTAMP:20261201T000000Z
+DTSTART:20270613T100000Z
+DTEND:20270613T200000Z
+SUMMARY:Festival Rantau 2027 — Day 2 (demo event)
+LOCATION:Riverside Fields\, London (fictional venue)
+DESCRIPTION:Demo content — fictional organisation. 11:00–21:00 UK time.
+END:VEVENT
+END:VCALENDAR

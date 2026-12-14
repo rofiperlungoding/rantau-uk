@@ -1,0 +1,24 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'kunyit' | 'pandan' | 'ink' | 'line' | 'line-light';
+  size?: 'sm';
+  form?: string;
+  arrow?: boolean;
+  download?: boolean;
+}
+const { label, href, variant = 'kunyit', size, form, arrow = false, download } = Astro.props;
+const cls = `btn btn-${variant}${size ? ' btn-' + size : ''}`;
+---
+{href ? (
+  <a class={cls} href={href} download={download}>
+    <span class="roll" data-t={label}><span>{label}</span></span>
+    {arrow && <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
+  </a>
+) : (
+  <button class={cls} type="button" data-form={form}>
+    <span class="roll" data-t={label}><span>{label}</span></span>
+    {arrow && <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
+  </button>
+)}
