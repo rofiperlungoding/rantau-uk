@@ -107,7 +107,7 @@ const desc = `${about.name}: ${about.summary}`;
     <a class="mono" href="#top" aria-label="Rantau UK, back to top">R<svg class="ug" viewBox="0 0 100 150" aria-hidden="true"><use href="#u-glyph" /></svg></a>
     <nav aria-label="Sections">
       <ol class="rail-links">
-        {navLinks.map(([id, label], i) => <li><a href={`#${id}`} data-rail={id}><span class="rl-no">{pad(i + 1)}</span><span class="rl-label">{label}</span></a></li>)}
+        {navLinks.map(([id, label], i) => <li><a href={`#${id}`} data-rail={id} data-no={`0${i + 1}`}><span class="rl-no">{pad(i + 1)}</span><span class="rl-label">{label}</span></a></li>)}
       </ol>
       <span class="rail-ind" aria-hidden="true"></span>
     </nav>
